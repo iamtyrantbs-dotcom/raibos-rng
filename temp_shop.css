@@ -1,0 +1,16 @@
+
+.equip-btn {
+  background: rgba(0, 191, 255, 0.2) !important;
+  border-color: rgba(0, 191, 255, 0.4) !important;
+  color: #00bfff !important;
+}
+
+.equipped-btn {
+  background: rgba(255, 69, 0, 0.2) !important;
+  border-color: rgba(255, 69, 0, 0.4) !important;
+  color: #ff4500 !important;
+  font-weight: bold;
+}
+
+.equip-btn:hover { background: rgba(0, 191, 255, 0.3) !important; }
+.equipped-btn:hover { background: rgba(255, 69, 0, 0.3) !important; }

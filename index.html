@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Sol's RNG: 별지기</title>
+  <link rel="stylesheet" href="pixel.css">
+</head>
+<body>
+  <div id="toast-container" aria-live="polite"></div>
+
+  <div class="container">
+    <header class="hud">
+      <div class="coins"><span>코인</span><b id="current-coins">0</b></div>
+      <dl>
+        <div><dt>행운</dt><dd id="hud-luck">x1.00</dd></div>
+        <div><dt>뽑은 횟수</dt><dd id="total-rolls">0</dd></div>
+        <div><dt>도감</dt><dd id="codex-count">0</dd></div>
+        <div class="wide"><dt>누적 행운</dt><dd><span id="passive-level">0</span> <small>다음까지 <span id="next-boost-rolls">1000</span></small></dd></div>
+        <div class="wide"><dt>최고 오라</dt><dd id="best-rarity">없음</dd></div>
+      </dl>
+    </header>
+
+    <main class="display-area">
+      <div id="biome-tag"><span id="biome-name">고요한 밤</span> <b id="biome-time"></b></div>
+      <div class="effects"><span id="hud-buff"></span><span id="hud-biome-rate"></span></div>
+      <div id="scene-spot"></div>
+      <div class="aura-display">
+        <h1 id="aura-name">별이 기다립니다</h1>
+        <p id="aura-rarity">뽑기를 눌러 오라를 불러내세요</p>
+      </div>
+    </main>
+
+    <footer class="controls">
+      <div class="bonus"><div id="bonus-pips"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span id="bonus-text"></span></div>
+      <button id="roll-btn" class="primary-btn">뽑기</button>
+      <div class="switches">
+        <label><input type="checkbox" id="auto-roll-toggle"><span>자동</span></label>
+        <label><input type="checkbox" id="fast-roll-toggle"><span>빠르게</span></label>
+        <label class="skip">컷신 생략 1/<input type="number" id="skip-threshold-input" placeholder="1000000" inputmode="numeric" title="이 수치보다 흔한 오라는 컷신을 생략합니다"></label>
+      </div>
+    </footer>
+
+    <aside class="panel inventory-panel">
+      <nav class="tabs">
+        <button id="tab-auras" class="tab-btn active">오라</button>
+        <button id="tab-codex" class="tab-btn">도감</button>
+        <button id="tab-quests" class="tab-btn">퀘스트</button>
+        <button id="tab-items" class="tab-btn">아이템</button>
+        <button id="tab-shop" class="tab-btn">상점</button>
+        <button id="tab-rebirth" class="tab-btn">환생</button>
+        <button id="tab-ranking" class="tab-btn">랭킹</button>
+      </nav>
+      <ul id="auras-list" class="list-view active-list"></ul>
+      <div id="codex-list" class="list-view"></div>
+      <div id="quests-list" class="list-view"></div>
+      <ul id="items-list" class="list-view"></ul>
+      <div id="shop-list" class="list-view"><div id="shop-items-container"></div></div>
+      <div id="rebirth-list" class="list-view"></div>
+      <div id="ranking-list" class="list-view">
+        <div class="ranking-header">
+          <select id="ranking-category">
+            <option value="rolls">뽑은 횟수</option>
+            <option value="rarity">최고 희귀도</option>
+            <option value="coins">코인</option>
+            <option value="rebirths">환생</option>
+          </select>
+          <button id="refresh-ranking" class="use-btn">새로고침</button>
+        </div>
+        <div id="ranking-items-container"></div>
+        <div class="save-row"><button id="save-btn" class="use-btn">저장</button><button id="reset-btn" class="use-btn danger">전체 초기화</button></div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="cutscene-overlay">
+    <div id="cs-bg-layer"></div>
+    <p id="cs-dialogue"></p>
+    <h1 id="cs-aura-name"></h1>
+    <p id="cs-rarity"></p>
+    <small>화면을 누르면 넘어갑니다</small>
+  </div>
+
+  <div id="buff-container" hidden></div>
+  <script src="pixel/auras.js"></script>
+  <script src="cutscenes.js"></script>
+  <script src="main.js"></script>
+  <script src="pixel.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+node_modules/
+rankings.json
+__pycache__/
+*.log
+style_debug.txt

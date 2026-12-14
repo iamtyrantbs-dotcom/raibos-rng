@@ -1,0 +1,426 @@
+/* 
+   =================================================
+   SOL'S RNG: ADVANCED CINEMATICS STYLESHEET (V2 OVERHAUL)
+   =================================================
+*/
+
+#cutscene-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: #000;
+    z-index: 10000;
+    display: none; /* hidden by default */
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: white;
+    font-family: 'Outfit', sans-serif;
+    transition: opacity 0.5s ease;
+    perspective: 1200px; /* Enhanced 3D depth */
+    transform-style: preserve-3d;
+}
+
+#cs-bg-layer, #cs-particle-layer, #cs-star-layer, #cs-fx-layer, #cs-symbol-layer, #cs-text-layer {
+    position: absolute;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
+}
+
+/* 
+    CINEMATIC LETTERBOX BARS
+    A classic Sol's RNG vibe 
+*/
+.cs-letterbox {
+    position: absolute;
+    left: 0; width: 100vw; height: 15vh;
+    background: #000;
+    z-index: 10001; /* Below text layer but above fx */
+    box-shadow: 0 0 50px rgba(0,0,0,1);
+    transition: transform 1s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.cs-letterbox.top { top: 0; transform: translateY(-100%); }
+.cs-letterbox.bottom { bottom: 0; transform: translateY(100%); }
+.cs-letterbox.active.top { transform: translateY(0%); }
+.cs-letterbox.active.bottom { transform: translateY(0%); }
+
+
+/* 
+    TEXT LAYER (Subtitles & Massive Name reveal)
+*/
+#cs-text-layer {
+    z-index: 10005;
+    flex-direction: column;
+    justify-content: space-between; /* Separate Name and Dialogue */
+    padding: 10vh 0; /* padding to keep off edge */
+}
+
+#cs-aura-name {
+    font-size: 7rem; /* Make it massive */
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 20px;
+    opacity: 0;
+    text-align: center;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-shadow: 0 0 30px currentcolor, 0 0 60px currentcolor;
+    /* Added WebKit background clip support for insane glowing gradients in JS */
+}
+
+/* Name Reveal Sol's RNG Style (Violent Zoom from depths) */
+.name-reveal-ultra {
+    animation: nameRevealUltra 0.5s forwards cubic-bezier(0.2, 1, 0.3, 1) !important;
+}
+@keyframes nameRevealUltra {
+    0% { opacity: 0; transform: translate(-50%, -50%) translateZ(-2000px) scale(0.1); filter: blur(50px) brightness(5); letter-spacing: -50px; }
+    80% { opacity: 1; transform: translate(-50%, -50%) translateZ(50px) scale(1.2); filter: blur(0px) brightness(2); letter-spacing: 50px; }
+    100% { transform: translate(-50%, -50%) translateZ(0px) scale(1); letter-spacing: 25px; filter: brightness(1) drop-shadow(0 0 50px currentcolor); opacity: 1; }
+}
+
+/* DIALOGUE SUBTITLES - MOVED TO BOTTOM */
+#cs-dialogue-container {
+    position: absolute;
+    bottom: 8vh; /* Anchored to bottom */
+    width: 100%;
+    text-align: center;
+    z-index: 10006;
+}
+
+#cs-dialogue {
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: #fff;
+    opacity: 1;
+    text-shadow: 0 2px 4px rgba(0,0,0,1), 0 0 20px rgba(0,0,0,1), 0 0 40px currentcolor;
+    line-height: 1.4;
+    display: inline-block;
+    padding: 10px 40px;
+    background: linear-gradient(90deg, transparent, rgba(0,0,0,0.6), transparent);
+}
+
+/* Keyword Pop Animation for Individual Characters */
+.char-span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(20px) scale(0.5);
+    filter: blur(10px);
+}
+.char-anim {
+    animation: charPopIntro 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+@keyframes charPopIntro {
+    100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+
+/* =================================================
+   BASE STARS / RINGS
+   ================================================= */
+.star-4-point {
+    width: 0px; height: 0px;
+    background: white;
+    /* Sharper 4-point star */
+    clip-path: polygon(50% 0%, 52% 48%, 100% 50%, 52% 52%, 50% 100%, 48% 52%, 0% 50%, 48% 48%);
+    animation: growAndRotate4 6s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+    filter: drop-shadow(0 0 40px currentcolor);
+}
+@keyframes growAndRotate4 {
+    0% { width: 0px; height: 0px; transform: rotate(0deg) translateZ(-500px); opacity: 0; }
+    50% { opacity: 1; }
+    100% { width: 1200px; height: 1200px; transform: rotate(1080deg) translateZ(300px); opacity: 1; border-radius: 50%; }
+}
+
+.star-8-point {
+    width: 0px; height: 0px;
+    background: inherit;
+    /* Sharper & Symmetrical 8-point star */
+    clip-path: polygon(50% 0%, 53% 47%, 85% 15%, 58% 50%, 100% 50%, 58% 58%, 85% 85%, 50% 58%, 50% 100%, 47% 58%, 15% 85%, 42% 50%, 0% 50%, 42% 42%, 15% 15%, 47% 47%);
+    animation: growAndRotate8 12s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+@keyframes growAndRotate8 {
+    0% { width: 0px; height: 0px; transform: rotate(0deg) scale(0); opacity: 0; filter: blur(50px); }
+    20% { opacity: 1; width: 400px; height: 400px; transform: rotate(180deg) scale(1); filter: blur(0); }
+    80% { width: 900px; height: 900px; transform: rotate(1440deg) scale(1.2); filter: drop-shadow(0 0 100px currentcolor); }
+    100% { width: 3000px; height: 3000px; transform: rotate(2160deg) scale(3); opacity: 0; filter: blur(100px); }
+}
+
+/* SHOCKWAVE RINGS (SOL'S RNG SIGNATURE) */
+.cs-shockwave {
+    position: absolute;
+    border-radius: 50%;
+    border: 10px solid white;
+    filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation: shockwaveExpand 1.5s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+@keyframes shockwaveExpand {
+    0% { width: 0px; height: 0px; opacity: 1; border-width: 50px; }
+    100% { width: 250vw; height: 250vw; opacity: 0; border-width: 0px; }
+}
+
+
+/* =================================================
+   SHATTERS & IMPACTS
+   ================================================= */
+.cs-shatter-flash {
+    position: absolute;
+    width: 100vw; height: 100vh;
+    background: white;
+    opacity: 0;
+    pointer-events: none;
+    animation: shatterFlash 0.5s cubic-bezier(0.075, 0.82, 0.165, 1) forwards;
+    mix-blend-mode: overlay;
+}
+@keyframes shatterFlash {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+.cs-shatter-crack {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 20px white, 0 0 50px currentcolor;
+    transform-origin: center;
+    clip-path: polygon(0% 40%, 100% 0%, 90% 100%, 10% 80%);
+    animation: shatterCrackAnim 1.5s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+@keyframes shatterCrackAnim {
+    0% { transform: scale(0) rotate(0deg) translateZ(100px); opacity: 1; }
+    50% { transform: scale(1.5) rotate(15deg) translateZ(300px); opacity: 1; }
+    100% { transform: scale(1) rotate(5deg) translateZ(-500px); opacity: 0; filter: blur(20px); }
+}
+
+/* =================================================
+   SYMBOL BLINK WITH GLITCH
+   ================================================= */
+.cs-symbol-blink {
+    width: 300px;
+    height: 300px;
+    opacity: 0;
+    transform: scale(0);
+}
+.symbol-blink-anim {
+    animation: sbAnim 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+@keyframes sbAnim {
+    0% { opacity: 0; transform: scale(0.1) rotate(-45deg) translateZ(-500px); filter: blur(50px) drop-shadow(0 0 10px currentcolor); }
+    30% { opacity: 1; transform: scale(2) rotate(10deg) translateZ(200px); filter: blur(0px) drop-shadow(0 0 100px currentcolor); }
+    50% { transform: scale(1.8) rotate(0deg) translateZ(100px); filter: drop-shadow(0 0 200px currentcolor); }
+    100% { opacity: 0; transform: scale(4) rotate(45deg) translateZ(500px); filter: blur(100px); }
+}
+
+/* =================================================
+   MASSIVE SCREEN SHAKE CLASSES
+   ================================================= */
+.shake-light { animation: shakeLight 0.5s ease-in-out infinite; }
+@keyframes shakeLight { 0%{transform:translate(1px,0.5px) rotate(0deg)} 25%{transform:translate(-0.5px,-1px) rotate(-0.5deg)} 50%{transform:translate(-1.5px,0px) rotate(0.5deg)} 75%{transform:translate(1.5px,1px) rotate(0deg)} 100%{transform:translate(0.5px,-0.5px) rotate(-0.5deg)} }
+
+.shake-heavy { animation: shakeHeavy 0.2s linear infinite; }
+@keyframes shakeHeavy { 0%{transform:translate(3px,1px) rotate(0.5deg) scale(1.01)} 25%{transform:translate(-5px,-3px) rotate(-0.5deg) scale(1.005)} 50%{transform:translate(1px,-1px) rotate(0.2deg) scale(1.02)} 75%{transform:translate(-3px,5px) rotate(-0.2deg) scale(1.005)} 100%{transform:translate(5px,1px) rotate(1deg) scale(1.015)} }
+
+.shake-violent { animation: shakeViolent 0.05s linear infinite; }
+@keyframes shakeViolent { 0%{transform:translate(5px,5px) rotate(1deg) scale(1.02)} 25%{transform:translate(-8px,-5px) rotate(-1deg) scale(1.03)} 50%{transform:translate(8px,-2px) rotate(0.5deg) scale(1.02)} 75%{transform:translate(-5px,8px) rotate(-1deg) scale(1.04)} 100%{transform:translate(6px,1px) rotate(1.5deg) scale(1.02)} }
+
+/* =================================================
+   PARTICLES SYSTEM CSS
+   ================================================= */
+.cs-particle {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 50%;
+    transform-origin: center;
+    will-change: transform, opacity;
+}
+
+/* =================================================
+   UNIQUE BACKGROUNDS (1M+)
+   (Massively expanded with layered gradients, blends & WebKit filters)
+   ================================================= */
+.bg-chronos { background: radial-gradient(circle at 50% 50%, #2a2a1a 0%, #000 80%); box-shadow: inset 0 0 200px rgba(255,215,0,0.2); }
+.bg-aether { background: linear-gradient(135deg, #001122, #e0f7fa 50%, #001122); background-size: 200% 200%; animation: bgShift 5s infinite linear; }
+.bg-aion { background: repeating-radial-gradient(circle at top, #3f0071, #1a0033 100px, #000 200px); }
+.bg-chaos { background: repeating-conic-gradient(from 0deg, #500 0deg 5deg, #000 5deg 10deg, #300 10deg 15deg); filter: contrast(1.5); }
+.bg-order { background: repeating-linear-gradient(45deg, #111, #111 20px, #222 20px, #222 40px); opacity: 0.9; }
+.bg-gaia { background: radial-gradient(circle at bottom, #0a3a0a 0%, #000 100%); box-shadow: inset 0 -200px 200px rgba(0,255,0,0.1); }
+.bg-ouranos { background: linear-gradient(180deg, #001a33, #003366, #000); }
+.bg-erebus { background: #010101; box-shadow: inset 0 0 500px black; }
+.bg-nyx { background: radial-gradient(ellipse at bottom, #1b0033 0%, #000 100%); }
+.bg-hemera { background: radial-gradient(circle at center, #664400 0%, #000 100%); filter: brightness(1.2); }
+.bg-valor { background: linear-gradient(45deg, #8b0000, #300, #000); background-size: 300% 300%; animation: bgShift 3s infinite alternate; }
+.bg-serenity { background: radial-gradient(circle, #002233 0%, #004466 50%, #000 100%); }
+.bg-malice { background: repeating-radial-gradient(circle, #300 0, #100 25px, #000 50px); }
+.bg-grace { background: linear-gradient(135deg, #400040, #ffccff, #000); background-size: 200% 200%; animation: bgShift 6s infinite;}
+.bg-fury { background: radial-gradient(circle at center, #ff4500, #800000, #000); filter: saturate(2); }
+.bg-solitude { background: linear-gradient(to right, #050505, #1a1a2e, #050505); }
+.bg-wisdom { background: radial-gradient(circle at top right, #00008b, #000); }
+.bg-justice { background: linear-gradient(90deg, #fff 50%, #000 50%); filter: contrast(1.2); }
+.bg-mercy { background: radial-gradient(circle at bottom left, #ffb6c1, #500020, #000); }
+.bg-liberty { background: linear-gradient(180deg, #87cefa, #00008b, #000); }
+.bg-oblivion { background: #000; animation: oblivionPulse 2s infinite cubic-bezier(0.2,0,0.8,1); }
+@keyframes oblivionPulse { 0%{background:#000;} 50%{background:#0a0a0a;} 100%{background:#000;} }
+.bg-eternity { background: radial-gradient(circle, #004d4d 0%, #0ff 50%, #000 100%); background-size: 200% 200%; animation: bgZoom 10s infinite alternate; }
+@keyframes bgZoom { 0%{background-position: center; background-size: 100% 100%;} 100%{background-position: top left; background-size: 300% 300%;} }
+.bg-infinity { background: conic-gradient(from 0deg, #f0f, #00f, #0ff, #f0f); animation: spinInfinity 5s linear infinite; filter: saturate(1.5); }
+@keyframes spinInfinity { 100% { transform: rotate(360deg) scale(2); } }
+.bg-singularity { background: radial-gradient(circle, #000 5%, #fff 6%, #000 15%); animation: singularitySuck 2s linear infinite; }
+@keyframes singularitySuck { 0% { background-size: 100% 100%; } 100% { background-size: 10% 10%; } }
+.bg-anomaly { background: linear-gradient(45deg, rgba(255,0,0,0.5), rgba(0,0,255,0.5), rgba(0,255,0,0.5)); animation: glitchBG 0.1s infinite; mix-blend-mode: color-dodge; }
+@keyframes glitchBG { 0%{filter:hue-rotate(0deg) contrast(2);} 100%{filter:hue-rotate(360deg) contrast(3);} }
+.bg-entropy { background: radial-gradient(circle, #333, #000); filter: sepia(1) hue-rotate(180deg); }
+.bg-paradox { background: conic-gradient(from 180deg, #fff, #000, #fff); animation: spinInfinity 2s linear infinite reverse; }
+.bg-dimension { background: repeating-linear-gradient(90deg, #00f 0px, #00ffff 10px, #000 50px); animation: bgShift 1s linear infinite; }
+.bg-universe { background: radial-gradient(ellipse at center, #111 0%, #2b003b 50%, #000 100%); }
+.bg-multiverse { background: radial-gradient(circle, rgba(255,0,255,0.4) 0%, rgba(0,255,255,0.4) 50%, #000 100%); mix-blend-mode: hard-light;}
+.bg-oracle { background: radial-gradient(circle at 50% top, #ffd700, #8b4513, #000); }
+.bg-sovereign { background: linear-gradient(180deg, #8b0000 0%, #d4af37 50%, #000 100%); }
+.bg-catalyst { background: radial-gradient(circle, #39ff14, #003300, #000); filter: brightness(1.5); }
+.bg-absolute { background: #fff; animation: absoluteFlash 0.5s alternate infinite cubic-bezier(1,0,0,1); }
+@keyframes absoluteFlash { 0%{background:#000;} 100%{background:#fff;} }
+.bg-prime { background: radial-gradient(circle at center, #f00, #500, #000); }
+.bg-origins { background: linear-gradient(135deg, #000, #222, #000); background-size: 400% 400%; animation: bgShift 10s infinite; }
+.bg-omega { background: radial-gradient(circle at bottom, #ff00ff, #4b0082, #000); }
+.bg-alpha { background: radial-gradient(circle at top, #00ffff, #000080, #000); }
+.bg-zenith { background: radial-gradient(circle, #fff, #888, #000); box-shadow: inset 0 0 300px white; }
+
+@keyframes bgShift { 0% { background-position: 0% 50% } 50% { background-position: 100% 50% } 100% { background-position: 0% 50% } }
+
+/* =================================================
+   1B (ARCHANGEL) SECRETS / DEEP EFFECTS
+   ================================================= */
+.bg-1b-darkness { background: #000; overflow: hidden; }
+.ray-of-light {
+    position: absolute;
+    top: -100%;
+    left: 50%;
+    width: 2px;
+    height: 100%;
+    background: #fff;
+    box-shadow: 0 0 100px 50px #fff, 0 0 200px 100px gold;
+    transform: translateX(-50%);
+    opacity: 0;
+    animation: rayDrop 2s cubic-bezier(0.8, 0, 0.2, 1) forwards;
+}
+@keyframes rayDrop {
+    0% { top: -100%; opacity: 0; width: 0px; filter: blur(50px); }
+    30% { top: 0%; opacity: 1; width: 5px; filter: blur(10px); }
+    80% { width: 50px; opacity: 1; filter: blur(0px) drop-shadow(0 0 100px gold); }
+    100% { top: 0%; opacity: 1; width: 300vw; filter: blur(0px) brightness(10); } /* Engulfs screen */
+}
+.archangel-halo {
+    position: absolute;
+    width: 0; height: 0;
+    border: 5px solid gold;
+    border-radius: 50%;
+    box-shadow: 0 0 200px gold, inset 0 0 200px gold, 0 0 500px white;
+    filter: blur(2px);
+    animation: haloExpand 8s 2s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+@keyframes haloExpand {
+    0% { width: 0; height: 0; opacity: 1; transform: translateZ(-1000px) rotateX(60deg); border-width: 50px; }
+    50% { opacity: 1; transform: translateZ(500px) rotateX(0deg); border-width: 10px; }
+    100% { width: 3000px; height: 3000px; opacity: 0; transform: translateZ(1000px); border-width: 1px; }
+}
+
+.archangel-wings {
+    position: absolute;
+    width: 1500px; height: 1500px;
+    background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 0 Q90 20 100 50 Q70 40 50 100 Q30 40 0 50 Q10 20 50 0" fill="gold" opacity="0.8"/></svg>') no-repeat center;
+    background-size: contain;
+    opacity: 0;
+    mix-blend-mode: screen;
+    animation: wingsFlap 10s 3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes wingsFlap {
+    0% { opacity: 0; transform: scaleY(0) scaleX(0.5) translateZ(-500px); }
+    30% { opacity: 1; transform: scaleY(1) scaleX(1) translateZ(100px); filter: drop-shadow(0 0 200px gold); }
+    70% { transform: scaleY(1.2) scaleX(1.5) translateZ(300px); filter: drop-shadow(0 0 300px white) brightness(2); opacity: 1; }
+    100% { opacity: 0; transform: scaleY(2) scaleX(3) translateZ(1000px); filter: drop-shadow(0 0 500px white) brightness(5); }
+}
+
+/* =================================================
+   UTILITY ANIMATION CLASSES
+   ================================================= */
+.anim-shake { animation: shake 0.5s infinite; }
+.anim-float { animation: float 3s ease-in-out infinite; }
+.anim-spin-fast { animation: spinfast 1s linear infinite; }
+.anim-pulse { animation: pulse 2s infinite; }
+
+/* =================================================
+   PHASE 3: MAGIC CIRCLE ENGINE (TIER 3)
+   ================================================= */
+.cs-magic-circle {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    will-change: transform, opacity;
+}
+.magic-circle-base {
+    animation: magicCircleExpand 5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes magicCircleExpand {
+    0% { transform: translate(-50%, -50%) scale(0) rotate(-180deg); opacity: 0; filter: blur(20px); }
+    20% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; filter: blur(0px) drop-shadow(0 0 20px currentcolor); }
+    90% { transform: translate(-50%, -50%) scale(1.2) rotate(180deg); opacity: 1; filter: drop-shadow(0 0 50px currentcolor); }
+    100% { transform: translate(-50%, -50%) scale(3) rotate(360deg); opacity: 0; filter: blur(50px); }
+}
+
+/* =================================================
+   PHASE 3: SINGULARITY ENGINE (TIER 4)
+   ================================================= */
+.cs-singularity-core {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 0px; height: 0px;
+    border-radius: 50%;
+    background: #000;
+    box-shadow: 0 0 50px 20px currentcolor, inset 0 0 50px currentcolor;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    animation: singularityForm 6s cubic-bezier(0.5, 0, 0.5, 1) forwards;
+}
+@keyframes singularityForm {
+    0% { width: 0px; height: 0px; opacity: 0; filter: blur(100px); }
+    10% { width: 100px; height: 100px; opacity: 1; filter: blur(10px) contrast(3); }
+    80% { width: 250px; height: 250px; opacity: 1; box-shadow: 0 0 200px 50px currentcolor, inset 0 0 100px currentcolor; }
+    90% { width: 50px; height: 50px; box-shadow: 0 0 500px 100px currentcolor; filter: brightness(10); } /* Compress */
+    100% { width: 3000px; height: 3000px; opacity: 0; background: currentcolor; filter: brightness(20); } /* Nova */
+}
+
+/* Accretion Disk (Event Horizon ring) */
+.cs-accretion-disk {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 0px; height: 0px;
+    border-radius: 50%;
+    border: 2px solid currentcolor;
+    box-shadow: 0 0 30px currentcolor, inset 0 0 30px currentcolor;
+    transform: translate(-50%, -50%) rotateX(70deg);
+    opacity: 0;
+    animation: accretionSpin 6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes accretionSpin {
+    0% { width: 0px; height: 0px; opacity: 0; transform: translate(-50%, -50%) rotateX(70deg) rotateZ(0deg); }
+    10% { width: 400px; height: 400px; opacity: 1; border-width: 15px; }
+    80% { width: 800px; height: 800px; border-width: 2px; transform: translate(-50%, -50%) rotateX(75deg) rotateZ(1080deg); opacity: 0.8; }
+    90% { width: 0px; height: 0px; opacity: 1; border-width: 50px; }
+    100% { width: 4000px; height: 4000px; opacity: 0; border-width: 0px; }
+}
+
+/* Glitch Chromatic Aberration */
+.glitch-text {
+    animation: chromaticGlitch 0.2s 3 alternate;
+}
+@keyframes chromaticGlitch {
+    0% { text-shadow: 10px 0 red, -10px 0 blue; transform: translate(5px, 0); }
+    50% { text-shadow: -10px 0 red, 10px 0 blue; transform: translate(-5px, 0); }
+    100% { text-shadow: 10px 0 red, -10px 0 blue; transform: translate(5px, 0); }
+}
