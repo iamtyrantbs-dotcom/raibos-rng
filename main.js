@@ -304,6 +304,7 @@ let gameState = {
   items: {},
   gears: [],
   equippedGears: [], // 기어 장착 시스템 추가 (최대 2개)
+  equippedAuraId: null, // 장착 중인 오라 ID
   activeBuffs: [],
   luckMultiplier: 1,
   speedMultiplier: 1,
@@ -495,13 +496,20 @@ async function roll() {
       skipLimit = parseInt(skipInputEl.value) || 1000000;
   }
   
+  const eq = getEquippedAura();
   if (isFastRoll && rolledAura.rarityNum < skipLimit && !rolledAura.id.startsWith('ex-')) {
       // 빠른 뽑기: 셔플 및 컷신 생략
-      auraNameEl.innerText = rolledAura.name;
-      auraRarityEl.innerText = `1 / ${rolledAura.rarityNum.toLocaleString()}`;
-      auraNameEl.style.color = rolledAura.color;
-      const sinceShown = Date.now() - (window.lastAuraShown || 0);
-      if (window.PixelScene && (sinceShown > 450 || rolledAura.rarityNum >= 10000)) { PixelScene.show(rolledAura, true); window.lastAuraShown = Date.now(); }
+      if (eq) {
+          auraNameEl.innerText = eq.name;
+          auraNameEl.style.color = eq.color;
+          auraRarityEl.innerText = `1 / ${eq.rarityNum.toLocaleString()} · 장착 중 (방금: ${rolledAura.name})`;
+      } else {
+          auraNameEl.innerText = rolledAura.name;
+          auraRarityEl.innerText = `1 / ${rolledAura.rarityNum.toLocaleString()}`;
+          auraNameEl.style.color = rolledAura.color;
+          const sinceShown = Date.now() - (window.lastAuraShown || 0);
+          if (window.PixelScene && (sinceShown > 450 || rolledAura.rarityNum >= 10000)) { PixelScene.show(rolledAura, true); window.lastAuraShown = Date.now(); }
+      }
       
       if (rolledAura.rarityNum > gameState.bestRarityNum) {
           gameState.bestRarityNum = rolledAura.rarityNum;
@@ -523,8 +531,9 @@ async function roll() {
       return; 
   }
 
-  if (window.PixelScene) PixelScene.rollStart();
+  if (!eq && window.PixelScene) PixelScene.rollStart();
   const shuffleInterval = setInterval(() => {
+    if (eq) return;
     const randomAura = auras[Math.floor(Math.random() * auras.length)];
     auraNameEl.innerText = randomAura.name;
     auraNameEl.style.color = randomAura.color;
@@ -547,11 +556,17 @@ async function roll() {
 }
 
 async function displayResult(aura) {
-  auraNameEl.innerText = aura.name;
-  auraNameEl.style.color = aura.color;
-  auraRarityEl.innerText = `1 / ${aura.rarityNum.toLocaleString()}`;
-  
-  if (window.PixelScene) PixelScene.show(aura);
+  const eq = getEquippedAura();
+  if (eq) {
+    auraNameEl.innerText = eq.name;
+    auraNameEl.style.color = eq.color;
+    auraRarityEl.innerText = `1 / ${eq.rarityNum.toLocaleString()} · 장착 중 (방금: ${aura.name})`;
+  } else {
+    auraNameEl.innerText = aura.name;
+    auraNameEl.style.color = aura.color;
+    auraRarityEl.innerText = `1 / ${aura.rarityNum.toLocaleString()}`;
+    if (window.PixelScene) PixelScene.show(aura);
+  }
   collectAura(aura);
   
   if (aura.rarityNum > gameState.bestRarityNum) {
@@ -575,6 +590,7 @@ async function displayResult(aura) {
   if (aura.rarityNum >= csThreshold || aura.id.startsWith('ex-')) {
     if (window.triggerAdvancedCutscene) {
         await window.triggerAdvancedCutscene(aura);
+        if (eq && window.PixelScene) PixelScene.show(eq, true);
     }
   }
 }
@@ -721,15 +737,52 @@ function rebuildIfChanged(key, signature, build) {
   build();
 }
 
+function getEquippedAura() {
+  if (!gameState.equippedAuraId || (gameState.inventory[gameState.equippedAuraId] || 0) <= 0) return null;
+  return auraById.get(gameState.equippedAuraId) || null;
+}
+
+function renderEquippedBanner() {
+  const eq = getEquippedAura();
+  if (!eq) return;
+  auraNameEl.innerText = eq.name;
+  auraNameEl.style.color = eq.color;
+  auraRarityEl.innerText = `1 / ${eq.rarityNum.toLocaleString()} · 장착 중`;
+  if (window.PixelScene) PixelScene.show(eq, true);
+}
+
+function toggleEquipAura(id) {
+  const aura = auraById.get(id);
+  if (!aura || (gameState.inventory[id] || 0) <= 0) return;
+  if (gameState.equippedAuraId === id) {
+    gameState.equippedAuraId = null;
+    auraNameEl.innerText = '별이 기다립니다';
+    auraNameEl.style.color = '';
+    auraRarityEl.innerText = '뽑기를 눌러 오라를 불러내세요';
+    showToast('오라 장착 해제', aura.name, aura);
+  } else {
+    gameState.equippedAuraId = id;
+    auraNameEl.innerText = aura.name;
+    auraNameEl.style.color = aura.color;
+    auraRarityEl.innerText = `1 / ${aura.rarityNum.toLocaleString()} · 장착 중`;
+    if (window.PixelScene) PixelScene.show(aura);
+    showToast('오라 장착', `${aura.name} (1 / ${aura.rarityNum.toLocaleString()})`, aura);
+  }
+  saveGame();
+  updateUI();
+}
+
 function renderInventory() {
   const ids = Object.keys(gameState.inventory).filter(id => auraById.has(id)).sort((a, b) =>
     (b.startsWith('ex-') - a.startsWith('ex-')) || auraById.get(b).rarityNum - auraById.get(a).rarityNum);
-  rebuildIfChanged('auras', ids.join(), () => {
+  const eqId = getEquippedAura() ? gameState.equippedAuraId : '';
+  rebuildIfChanged('auras', `${ids.join()}|${eqId}`, () => {
     inventoryListEl.innerHTML = ids.map(id => {
       const aura = auraById.get(id);
+      const eq = eqId === id;
       const replay = aura.rarityNum >= 50000 || id.startsWith('ex-');
-      return `<li class="inv-item">${auraIcon(id)}<div class="inv-item-info"><span class="inv-item-name" style="color:${aura.color}">${aura.name}</span><span class="inv-item-desc">1 / ${aura.rarityNum.toLocaleString()}</span></div>
-        <div class="inv-side"><span class="inv-item-count" data-id="${id}"></span>${replay ? `<button class="use-btn" onclick="replayAuraCutscene('${id}')">다시 보기</button>` : ''}</div></li>`;
+      return `<li class="inv-item">${auraIcon(id)}<div class="inv-item-info"><span class="inv-item-name" style="color:${aura.color}">${aura.name}${eq ? ' <em>장착 중</em>' : ''}</span><span class="inv-item-desc">1 / ${aura.rarityNum.toLocaleString()}</span></div>
+        <div class="inv-side"><span class="inv-item-count" data-id="${id}"></span><button class="use-btn ${eq ? 'on' : ''}" onclick="toggleEquipAura('${id}')">${eq ? '해제' : '장착'}</button>${replay ? `<button class="use-btn" onclick="replayAuraCutscene('${id}')">다시 보기</button>` : ''}</div></li>`;
     }).join('') || '<li class="empty">아직 뽑은 오라가 없습니다. 뽑기를 눌러 보세요.</li>';
   });
   inventoryListEl.querySelectorAll('[data-id]').forEach(el => setText(el, `x${formatNumber(gameState.inventory[el.dataset.id])}`));
@@ -875,7 +928,11 @@ function performRebirth() {
         gameState.equippedGears = [];
         gameState.activeBuffs = [];
         gameState.inventory = {}; // 아우라도 초기화 (기존에 있었으나 위치 조정)
+        gameState.equippedAuraId = null;
         gameState.items = {};
+        auraNameEl.innerText = '별이 기다립니다';
+        auraNameEl.style.color = '';
+        auraRarityEl.innerText = '뽑기를 눌러 오라를 불러내세요';
         gameState.bestRarityNum = 1;
         gameState.pityMode = null;
         gameState.luckyRollsLeft = 0;
@@ -918,6 +975,8 @@ function loadGame() {
     if (gameState.passiveLevel === undefined) gameState.passiveLevel = 0;
     if (gameState.passiveProgress === undefined) gameState.passiveProgress = 0;
     if (gameState.rebirths === undefined) gameState.rebirths = 0;
+    if (gameState.equippedAuraId === undefined) gameState.equippedAuraId = null;
+    if (gameState.equippedAuraId && (gameState.inventory[gameState.equippedAuraId] || 0) <= 0) gameState.equippedAuraId = null;
     // 도감이 생기기 전의 저장: 가진 오라를 발견한 것으로 친다
     if (!parsed.codex) gameState.codex = Object.fromEntries(Object.entries(gameState.inventory).filter(([id]) => auraById.has(id)));
 
@@ -926,6 +985,7 @@ function loadGame() {
       bestRarityEl.innerText = bestAura.name;
       bestRarityEl.style.color = bestAura.color;
     }
+    renderEquippedBanner();
     updateUI();
   }
 }
