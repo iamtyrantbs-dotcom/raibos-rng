@@ -700,7 +700,12 @@ function showToast(title, body, aura) {
     setTimeout(() => el.remove(), 3200);
 }
 function setText(el, text) { if (el && el.textContent !== String(text)) el.textContent = text; }
-const auraIcon = id => `<i class="pxi" style="background-position:${window.PixelScene ? PixelScene.iconPos(id) : '0 0'}"></i>`;
+function auraSheetPos(id) {
+  const m = /^aura-(\d+)$/.exec(id);
+  const i = m ? +m[1] : 150 + Math.max(0, baseExclusiveAuras.findIndex(a => a.id === id));
+  return `${-(i % 16) * 64}px ${-((i / 16) | 0) * 64}px`;
+}
+const auraIcon = id => `<i class="pxi" style="background-position:${window.PixelScene ? PixelScene.iconPos(id) : auraSheetPos(id)}"></i>`;
 const itemIcon = i => `<i class="pxi it" style="background-position:-${i % 8 * 64}px -${Math.floor(i / 8) * 64}px"></i>`;
 
 function updateBuffs() {
@@ -1206,3 +1211,4 @@ function replayAuraCutscene(id) {
 loadGame();
 fillQuests();
 updateUI();
+window.addEventListener('DOMContentLoaded', renderEquippedBanner);
