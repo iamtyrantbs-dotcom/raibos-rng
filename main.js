@@ -110,11 +110,11 @@ auras[0].rarityNum = baseRarity;
 
 // --- EXCLUSIVE AURAS (Deduplication) ---
 const baseExclusiveAuras = [
-    { id: 'ex-forest', name: 'Yggdrasil', rarityNum: 100000000, color: '#228b22', tier: 4, effect: 'masterpiece', unskippable: true, biomeId: 'biome-forest' },
-    { id: 'ex-ocean', name: 'Poseidon', rarityNum: 150000000, color: '#1e90ff', tier: 4, effect: 'masterpiece', unskippable: true, biomeId: 'biome-ocean' },
+    { id: 'ex-forest', name: 'Yggdrasil', rarityNum: 100000000, color: '#228b22', tier: 5, effect: 'masterpiece', unskippable: true, biomeId: 'biome-forest' },
+    { id: 'ex-ocean', name: 'Poseidon', rarityNum: 150000000, color: '#1e90ff', tier: 5, effect: 'masterpiece', unskippable: true, biomeId: 'biome-ocean' },
     { id: 'ex-life', name: 'Genesis', rarityNum: 250000000, color: '#32cd32', tier: 5, effect: 'masterpiece', unskippable: true, biomeId: 'biome-fountain' },
-    { id: 'ex-raibos', name: 'Raibos', rarityNum: 411771, color: '#ffb6c1', tier: 3, effect: 'masterpiece', unskippable: true, biomeId: 'biome-raibos' },
-    { id: 'ex-antiraibos', name: 'Anti Raibos', rarityNum: 2009, color: '#4b0082', tier: 3, effect: 'masterpiece', unskippable: true, biomeId: 'biome-antiraibos' },
+    { id: 'ex-raibos', name: 'Raibos', rarityNum: 411771, color: '#ffb6c1', tier: 5, effect: 'masterpiece', unskippable: true, biomeId: 'biome-raibos' },
+    { id: 'ex-antiraibos', name: 'Anti Raibos', rarityNum: 2009, color: '#4b0082', tier: 5, effect: 'masterpiece', unskippable: true, biomeId: 'biome-antiraibos' },
     { id: 'ex-clover', name: 'Clover God', rarityNum: 777777777, color: '#00fa9a', tier: 5, effect: 'masterpiece', unskippable: true, biomeId: 'biome-clover' },
     { id: 'ex-glitch', name: 'Glitch', rarityNum: 40440440, color: '#ff00ff', tier: 5, effect: 'masterpiece', unskippable: true, biomeId: 'biome-glitch' }
 ];
